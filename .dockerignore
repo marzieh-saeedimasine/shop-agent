@@ -1,0 +1,10 @@
+# Only what the image needs. Secrets and the local database never go in.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!.streamlit/config.toml
+!src
+**/__pycache__
+**/.env*
+**/*.db

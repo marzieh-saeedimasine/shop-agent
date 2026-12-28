@@ -1,0 +1,48 @@
+name: shopping-agent
+
+services:
+  # Store tools. It has no published port, so only the app container can reach it.
+  mcp:
+    build: .
+    image: shopping-agent:latest
+    command: ["python", "src/mcp_server.py"]
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_ALLOWED_HOSTS: mcp:8765
+    volumes:
+      - store-data:/app/resources
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8765), 3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+  app:
+    image: shopping-agent:latest
+    pull_policy: never # Built by the mcp service above.
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?Put GROQ_API_KEY in the .env file next to compose.yaml}
+      MCP_URL: http://mcp:8765/mcp
+    # The app has no login. By default only the server itself can open it, for example
+    # through an SSH tunnel. See "Run on a server with Docker" in README.md.
+    ports:
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8501}:8501"
+    volumes:
+      - store-data:/app/resources # For Recent orders and the confirmation box.
+    depends_on:
+      mcp:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+volumes:
+  store-data:

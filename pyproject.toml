@@ -1,0 +1,21 @@
+[project]
+name = "shopping-agent"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "langchain>=1.7.1",
+    "langchain-groq>=1.2.1",
+    "langchain-mcp-adapters>=0.3.2",
+    "mcp>=1.30.0",
+    "python-dotenv>=1.2.5",
+    "streamlit>=1.69.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,6 @@
+[server]
+# Only this computer can open the app; it uses your Groq key.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
